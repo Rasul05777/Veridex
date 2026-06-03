@@ -83,10 +83,10 @@ docker compose ps
 ### 3.3 Запуск API
 
 ```bash
-python -m src
+python -m src.presentation.api
 ```
 
-Команда запускает `src/__main__.py`, а он поднимает Uvicorn с приложением `src.api:app` на порту `8000`.
+Команда запускает `src/presentation/api/__main__.py`, а он поднимает Uvicorn с приложением `src.presentation.api.app:app` на порту `8000`.
 
 ### 3.4 Создание задачи
 
