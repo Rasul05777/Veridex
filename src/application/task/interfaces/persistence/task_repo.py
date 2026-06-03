@@ -1,0 +1,9 @@
+from typing import Protocol
+from src.domain.task.entities.task import Task
+from src.domain.task.value_objects.task_status import TaskStatus
+
+
+class TaskRepo(Protocol):
+    async def create(self, goal: str, target: str) -> Task: ...
+    async def get_by_id(self, task_id: int) -> Task | None: ...
+    async def update_status(self, task_id: int, status: TaskStatus) -> None: ...
