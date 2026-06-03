@@ -11,7 +11,7 @@ class Command(ABC):
     pass
 
 
-@dataclass(frozen=True)
+@dataclass
 class CommandHandler(ABC, Generic[CT, CR]):
     @abstractmethod
     async def handle(self, command: CT) -> CR: ...

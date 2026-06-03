@@ -11,7 +11,7 @@ class Query(ABC):
     pass
 
 
-@dataclass(frozen=True)
+@dataclass
 class QueryHandler(ABC, Generic[QT, QR]):
     @abstractmethod
     async def handle(self, query: QT) -> QR: ...
