@@ -2,7 +2,7 @@ import json
 from dataclasses import dataclass
 from src.application.task.interfaces.persistence.task_repo import TaskRepo
 from src.application.task.interfaces.persistence.task_context_repo import TaskContextRepo
-from src.domain.task.value_objects.task_status import TaskStatus
+from src.domain.task.value_objects.task_status import TaskStatus, RUNNING, DONE, ERROR
 from src.infrastructure.agent.build import build_graph
 from src.infrastructure.log.config import get_logger
 from src.settings.config import settings
@@ -16,10 +16,12 @@ class AgentRunner:
     context_repo: TaskContextRepo
 
     async def run(self, task_id: int) -> None:
-        await self.task_repo.update_status(task_id, TaskStatus("running"))
         task = await self.task_repo.get_by_id(task_id)
         if task is None:
             return
+
+        task.mark_running()
+        await self.task_repo.update_status(task_id, task.status)
 
         graph = build_graph()
         state = {
@@ -52,11 +54,13 @@ class AgentRunner:
                             message=json.dumps(finding, ensure_ascii=False)[:4096],
                             agent=node_name,
                         )
-            await self.task_repo.update_status(task_id, TaskStatus("done"))
+            task.mark_done()
+            await self.task_repo.update_status(task_id, task.status)
             log.info("task done", task_id=task_id)
         except Exception as exc:
             log.error("agent error", task_id=task_id, error=str(exc))
-            await self.task_repo.update_status(task_id, TaskStatus("error"))
+            task.mark_error()
+            await self.task_repo.update_status(task_id, task.status)
 
     def _entries_from_message(self, msg: dict) -> list[dict]:
         role = msg.get("role", "unknown")
